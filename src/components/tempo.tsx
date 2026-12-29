@@ -5,7 +5,10 @@ import {
   Bell,
   Dumbbell,
   House,
+  MoonStar,
   Play,
+  Sun,
+  Sunrise,
   Target,
   Timer,
   Upload,
@@ -89,7 +92,9 @@ export function Tempo({ page }: { page: Page }) {
     show({ type: "tracker", session });
   }
   const runs = log.samples && now ? examples(now) : log.runs;
-  const greeting = now ? `Good ${dayPart(now)}` : "Welcome back";
+  const period = now && dayPart(now);
+  const GreetingIcon =
+    period === "morning" ? Sunrise : period === "evening" ? MoonStar : Sun;
   const openRun = (run: Run) => show({ type: "details", run });
   const openGuide = (guide: Guide) => show({ type: "guide", guide });
   return (
@@ -156,38 +161,51 @@ export function Tempo({ page }: { page: Page }) {
           <>
             <section className="hero">
               <Image
-                className="athlete"
+                className="hero-sky"
                 src="/track.jpg"
                 alt=""
-                fill
-                sizes="150vw"
-                preload
-                quality={75}
+                width={3000}
+                height={4500}
+                sizes="(max-width: 740px) 1000px, 90vw"
+                loading="eager"
               />
-              <div className="hero-content">
-                <p>
-                  {greeting}, {log.name}
-                </p>
-                <h1>LET’S RUN.</h1>
-                <div className="actions">
-                  <button
-                    type="button"
-                    className="pill orange"
-                    onClick={() => start({ kind: "open" })}
-                  >
-                    <Play size={18} fill="currentColor" />
-                    Start Run
-                  </button>
-                  <button
-                    type="button"
-                    className="pill glass"
-                    onClick={() => show("goal")}
-                  >
-                    <Target size={21} />
-                    Set Goal
-                  </button>
-                </div>
+              <p className="hero-greeting">
+                <GreetingIcon size="1.15em" aria-hidden="true" />
+                <span>
+                  {period ? `Good ${period}` : "Welcome back"}, {log.name}
+                </span>
+              </p>
+              <h1>
+                <span>LET’S</span> <span>RUN</span>
+              </h1>
+              <Image
+                className="hero-athlete"
+                src="/runner.png"
+                alt=""
+                width={3000}
+                height={4500}
+                sizes="(max-width: 590px) 245vw, (max-width: 740px) 190vw, (max-width: 930px) 980px, (max-width: 1600px) 105vw, 1620px"
+                preload
+              />
+              <div className="actions">
+                <button
+                  type="button"
+                  className="pill orange"
+                  onClick={() => start({ kind: "open" })}
+                >
+                  <Play size={18} fill="currentColor" />
+                  Start Run
+                </button>
+                <button
+                  type="button"
+                  className="pill glass"
+                  onClick={() => show("goal")}
+                >
+                  <Target size={21} />
+                  Set Goal
+                </button>
               </div>
+              <span className="hero-signature">Run. Reflect. Repeat.</span>
             </section>
             <div className="split">
               {now ? (

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "@fontsource/anton/latin-400.css";
+import "@fontsource/caveat/latin-700.css";
 import "@fontsource-variable/inter";
 import "./globals.css";
 
