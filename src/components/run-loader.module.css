@@ -1,0 +1,86 @@
+/*
+From Uiverse.io by Nawsome - https://uiverse.io/Nawsome/light-husky-91
+MIT License, Copyright (c) Nawsome
+*/
+.loader {
+  position: relative;
+  width: 240px;
+  max-width: 100%;
+  height: 130px;
+  margin: 0 auto 10px;
+  border: 1px solid #d3d3d3;
+  padding: 15px;
+  background-color: #e3e3e3;
+  overflow: hidden;
+}
+
+.loader::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    rgba(227, 227, 227, 0) 0%,
+    rgba(227, 227, 227, 0) 40%,
+    rgba(227, 227, 227, 0.5) 50%,
+    rgba(227, 227, 227, 0) 60%,
+    rgba(227, 227, 227, 0) 100%
+  );
+  animation: shimmer 1.2s linear infinite;
+}
+
+.wrapper {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.wrapper > div {
+  background-color: #cacaca;
+}
+
+.circle {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+}
+
+.line1,
+.line2,
+.line3,
+.line4 {
+  position: absolute;
+  left: 0;
+  height: 10px;
+}
+
+.line1 {
+  top: 11px;
+  left: 58px;
+  width: 100px;
+}
+
+.line2 {
+  top: 34px;
+  left: 58px;
+  width: 150px;
+}
+
+.line3 {
+  top: 57px;
+  width: 100%;
+}
+
+.line4 {
+  top: 80px;
+  width: 92%;
+}
+
+@keyframes shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}

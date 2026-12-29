@@ -1,0 +1,14 @@
+node_modules/
+.next/
+coverage/
+*.tsbuildinfo
+.env*
+!.env.example
+*.gpx
+*.fit
+*.tcx
+*.log
+.vercel/
+supabase/.temp/
+supabase/.branches/
+next-env.d.ts
