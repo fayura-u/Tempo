@@ -20,6 +20,7 @@ export function RouteTrace({ course }: { course: Course }) {
   return (
     <svg viewBox="0 0 100 100" aria-hidden="true" className="route-trace">
       <polyline
+        pathLength="1"
         fill="none"
         stroke="var(--orange)"
         strokeLinejoin="round"

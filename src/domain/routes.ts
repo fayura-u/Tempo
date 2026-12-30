@@ -33,22 +33,35 @@ export const defaultPlan: Plan = {
 export const lengthOf = (a: Point, b: Point) =>
   distance(a, b, { units: "meters" });
 
-export function pointAt(points: Point[], fraction: number): Point {
+// Build the distance index once. GPS samples are rarely evenly spaced.
+export function routeSampler(points: Point[]) {
   let length = 0;
   const lengths = points.map((p, i) => {
     const prev = points[i - 1];
     if (prev) length += lengthOf(prev, p);
     return length;
   });
-  const d = length * fraction;
-  const index = lengths.findIndex((x) => x >= d);
-  const p = points[index] ?? points.at(-1);
-  if (!p) throw Error("Missing route geometry");
-  const prev = points[index - 1],
-    start = lengths[index - 1] ?? 0;
-  if (!prev) return p;
-  const t = (d - start) / ((lengths[index] ?? 0) - start || 1);
-  return [prev[0] + (p[0] - prev[0]) * t, prev[1] + (p[1] - prev[1]) * t];
+  return (fraction: number): Point => {
+    const d = length * Math.min(1, Math.max(0, fraction));
+    let index = 0,
+      high = lengths.length - 1;
+    while (index < high) {
+      const mid = Math.floor((index + high) / 2);
+      if ((lengths[mid] ?? 0) < d) index = mid + 1;
+      else high = mid;
+    }
+    const p = points[index] ?? points.at(-1);
+    if (!p) throw Error("Missing route geometry");
+    const prev = points[index - 1],
+      start = lengths[index - 1] ?? 0;
+    if (!prev) return p;
+    const t = (d - start) / ((lengths[index] ?? 0) - start || 1);
+    return [prev[0] + (p[0] - prev[0]) * t, prev[1] + (p[1] - prev[1]) * t];
+  };
+}
+
+export function pointAt(points: Point[], fraction: number) {
+  return routeSampler(points)(fraction);
 }
 
 // Local tangent plane approximation for short offsets from a running path.

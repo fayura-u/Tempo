@@ -22,6 +22,7 @@ import { Dialog } from "./dialog";
 import { ImportRun } from "./import-run";
 import { GuideCard, Overview, RunList } from "./overview";
 import { PageLink } from "./page-link";
+import { useNavigationMotion, usePageMotion } from "./tempo-motion";
 import { RunSetup, Tracker } from "./tracker";
 
 const RunPlanner = dynamic(() => import("./run-planner"));
@@ -50,6 +51,8 @@ const emptyLog = {
 const storageKey = "tempo.runner.v1";
 
 export function Tempo({ page }: { page: Page }) {
+  const main = usePageMotion();
+  const menu = useNavigationMotion();
   const [log, setLog] = useState(emptyLog);
   const [now, setNow] = useState<Date | null>(null);
   const [panel, show] = useState<Panel | null>(null);
@@ -105,7 +108,7 @@ export function Tempo({ page }: { page: Page }) {
           <Image unoptimized width={48} height={35} src="/tempo.png" alt="" />
           tempo.
         </PageLink>
-        <nav aria-label="Main">
+        <nav ref={menu} aria-label="Main">
           {nav.map(([label, url, Icon]) => (
             <PageLink
               href={url}
@@ -149,7 +152,7 @@ export function Tempo({ page }: { page: Page }) {
           </button>
         </div>
       </header>
-      <main className="wrap">
+      <main className="wrap" ref={main}>
         {warning && <p role="alert">{warning}</p>}
         {page === "Home" && (
           <>
@@ -169,18 +172,31 @@ export function Tempo({ page }: { page: Page }) {
                   {period ? `Good ${period}` : "Welcome back"}, {log.name}
                 </span>
               </p>
-              <h1>
-                <span>LET’S</span> <span>RUN</span>
-              </h1>
-              <Image
-                className="hero-athlete"
-                src="/runner.png"
-                alt=""
-                width={3000}
-                height={4500}
-                sizes="(max-width: 590px) 245vw, (max-width: 740px) 190vw, (max-width: 930px) 980px, (max-width: 1600px) 105vw, 1620px"
-                preload
-              />
+              <div className="hero-type">
+                <h1 aria-label="Let’s run">
+                  <span aria-hidden="true">
+                    {"LET’S".split("").map((letter) => (
+                      <b key={letter}>{letter}</b>
+                    ))}
+                  </span>{" "}
+                  <span className="sprint" aria-hidden="true">
+                    {"RUN".split("").map((letter) => (
+                      <b key={letter}>{letter}</b>
+                    ))}
+                  </span>
+                </h1>
+              </div>
+              <div className="hero-portrait">
+                <Image
+                  className="hero-athlete"
+                  src="/runner.png"
+                  alt=""
+                  width={3000}
+                  height={4500}
+                  sizes="(max-width: 590px) 245vw, (max-width: 740px) 190vw, (max-width: 930px) 980px, (max-width: 1600px) 105vw, 1620px"
+                  preload
+                />
+              </div>
               <div className="actions">
                 <button
                   type="button"

@@ -28,6 +28,7 @@ import {
 import { Dialog } from "./dialog";
 import { ascent, kinds, RouteCards, RouteDetails } from "./route-details";
 import { askRoutes, RoutePlace } from "./route-place";
+import { useRouteMotion } from "./tempo-motion";
 
 const RouteMap = dynamic(() => import("./route-map"), { ssr: false });
 const preferences = {
@@ -64,6 +65,9 @@ export default function RunPlanner({ start }: { start: (s: Session) => void }) {
   const [plan, request] = useState<Plan | null>(defaultPlan);
   const [busy, setBusy] = useState(true);
   const map = useRef<HTMLDivElement>(null);
+  const planner = useRouteMotion(
+    selected && !editing ? courseId(selected) : undefined,
+  );
   const direct = kind === "direct";
   const target = Number(distance);
   const validDistance = target >= 1 && target <= 42.2;
@@ -180,7 +184,7 @@ export default function RunPlanner({ start }: { start: (s: Session) => void }) {
   }
   const endMode = direct && pinEnd;
   return (
-    <div className="run-planner">
+    <div className="run-planner" ref={planner}>
       <div className="planner-heading">
         <h1>
           PLAN YOUR RUN<span>.</span>

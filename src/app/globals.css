@@ -141,10 +141,14 @@ nav svg {
   display: none;
 }
 nav [aria-current] {
+  --marker-x: 0;
+  --marker-width: 1;
   font-weight: 680;
   color: var(--ink);
 }
 nav [aria-current]:after {
+  transform-origin: left;
+  transform: translateX(calc(var(--marker-x) * 1px)) scaleX(var(--marker-width));
   position: absolute;
   bottom: -2px;
   left: 0;
@@ -254,6 +258,15 @@ MIT License, Copyright (c) adamgiebl (Adam Giebl)
   object-position: center top;
   filter: hue-rotate(11deg) contrast(1.35) saturate(1.18) brightness(0.71);
 }
+.hero-type,
+.hero-portrait {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.hero-type {
+  z-index: -1;
+}
 .hero-athlete {
   position: absolute;
   width: max(114cqw, 280cqh);
@@ -290,7 +303,6 @@ h1 {
 }
 .hero h1 {
   position: absolute;
-  z-index: -1;
   top: 44%;
   left: 4.25%;
   font-size: 22.3cqw;
@@ -299,6 +311,32 @@ h1 {
   white-space: nowrap;
   transform-origin: left center;
   transform: translateY(-50%) skewX(-7deg) scaleX(1.16);
+}
+.hero :where(h1) b,
+.hero :where(h1) span {
+  display: inline-block;
+  font-weight: inherit;
+}
+.hero .sprint {
+  --echo: 0;
+  position: relative;
+  isolation: isolate;
+  translate: calc(var(--echo) * 0.04em) 0;
+}
+.sprint::before,
+.sprint::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: "RUN";
+  color: transparent;
+  -webkit-text-stroke: 1.5px #fff9ec;
+  opacity: var(--echo);
+  transform: translateX(calc(var(--echo) * -0.035em));
+}
+.sprint::after {
+  opacity: calc(var(--echo) * 0.55);
+  transform: translateX(calc(var(--echo) * -0.07em));
 }
 .hero-signature {
   position: absolute;
@@ -413,6 +451,22 @@ h2 {
   line-height: 1.03;
   letter-spacing: -0.065em;
 }
+.sr-only {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.odometer {
+  display: inline-flex;
+  overflow: clip;
+  vertical-align: bottom;
+}
+.odometer b {
+  font-weight: inherit;
+}
 .distance span {
   font-size: 0.52em;
   letter-spacing: -0.044em;
@@ -479,7 +533,7 @@ small {
   width: 100%;
   border-radius: 6px;
   background: var(--orange);
-  transition: height 0.3s;
+  transform-origin: bottom;
 }
 .bar:hover .track {
   background: #e7e7e7;
@@ -553,8 +607,13 @@ small {
   gap: 8px;
   font-size: 14px;
   font-weight: 550;
+  transition: opacity 150ms;
+}
+.guide-card:is([data-preview], :focus-visible) .kind {
+  opacity: 0;
 }
 .guide-name {
+  position: relative;
   font-size: clamp(29px, 2.45vw, 46px);
   line-height: 1.12;
   font-weight: 680;
@@ -562,6 +621,7 @@ small {
   letter-spacing: -0.05em;
 }
 .guide-detail {
+  position: relative;
   font-size: 15px;
   font-weight: 480;
   margin-top: 10px;
@@ -590,6 +650,10 @@ small {
 }
 .guide-card:hover .circle {
   transform: scale(1.07);
+}
+.guide-card:is([data-preview], :focus-visible) .circle {
+  background: var(--orange);
+  color: white;
 }
 .page-title {
   font-size: clamp(65px, 6vw, 105px);
@@ -948,7 +1012,10 @@ small {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none;
+  :root body *,
+  :root body *::before,
+  :root body *::after {
+    transition-duration: 0s;
+    animation: none;
   }
 }

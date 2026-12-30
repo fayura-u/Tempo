@@ -10,8 +10,10 @@ import Image from "next/image";
 import { useState } from "react";
 import type { Guide } from "@/domain/guides";
 import { duration, km, pace, progress, type Run } from "@/domain/log";
+import { useGuidePreview } from "./guide-preview";
 import { PageLink } from "./page-link";
 import { RunLoader } from "./run-loader";
+import { useProgressMotion } from "./tempo-motion";
 
 export function Overview({
   runs,
@@ -25,6 +27,10 @@ export function Overview({
   const [days, setDays] = useState<7 | 30>(7);
   const [selected, select] = useState<number | null>(null);
   const stats = progress(runs, now, days);
+  const total = km(stats.meters);
+  const progressRef = useProgressMotion(
+    `${days}-${stats.buckets.map((b) => b.meters).join("-")}`,
+  );
   const peak = Math.max(1, ...stats.buckets.map((b) => b.meters));
   return (
     <section>
@@ -46,11 +52,18 @@ export function Overview({
           </select>
         </label>
       </div>
-      <div className="progress-card">
+      <div className="progress-card" ref={progressRef}>
         <div className="totals">
           <div>
             <div className="distance">
-              {km(stats.meters)} <span>km</span>
+              <div className="sr-only">{total}</div>
+              <div className="odometer" aria-hidden="true">
+                {total.split("").map((digit, i) => (
+                  // biome-ignore lint/suspicious/noArrayIndexKey: Each reel is identified by its place value, even when digits repeat.
+                  <b key={total.length - i}>{digit}</b>
+                ))}
+              </div>{" "}
+              <span>km</span>
             </div>
             <div className="caption">
               Total Distance
@@ -126,8 +139,12 @@ export function Overview({
 }
 
 export function GuideCard({ guide, open }: { guide: Guide; open: () => void }) {
+  const { card, preview, description } = useGuidePreview(guide);
   return (
     <button
+      ref={card}
+      aria-description={description}
+      aria-keyshortcuts="ArrowLeft ArrowRight"
       type="button"
       className={`guide-card ${guide.photo}`}
       onClick={open}
@@ -142,6 +159,7 @@ export function GuideCard({ guide, open }: { guide: Guide; open: () => void }) {
       <span className="kind">
         <Headphones size={17} strokeWidth={2.3} /> Guided Run
       </span>
+      {preview}
       <span className="guide-name">{guide.name}</span>
       <span className="guide-detail">
         {guide.minutes} min <i /> {guide.type}

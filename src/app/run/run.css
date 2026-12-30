@@ -238,6 +238,9 @@
   border-radius: 0 29px 29px 0;
   scroll-margin-top: 12px;
 }
+.route-view {
+  container-type: inline-size;
+}
 .live-route {
   border-radius: 16px;
   height: 200px;
@@ -268,6 +271,7 @@
   color: #414141;
 }
 .course-pin {
+  z-index: 1;
   display: grid;
   place-items: center;
   background: #161616;
@@ -300,6 +304,7 @@
 .pin-tip,
 .route-summary,
 .route-notice {
+  z-index: 2;
   position: absolute;
   background: white;
   box-shadow:
@@ -319,6 +324,18 @@
 .pin-tip button {
   font-weight: 650;
   text-decoration: underline;
+}
+.route-view:has([data-replay]) .pin-tip {
+  left: 168px;
+  height: 40px;
+}
+.route-view:has([data-replay="active"]) .pin-tip {
+  display: none;
+}
+@container (max-width: 535px) {
+  .route-view:has([data-replay]) .pin-tip {
+    display: none;
+  }
 }
 .route-summary,
 .route-notice {

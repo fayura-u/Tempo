@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useLayoutEffect, useRef } from "react";
+import { showSheet } from "./tempo-motion";
 
 export function Dialog({
   title,
@@ -11,10 +12,15 @@ export function Dialog({
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = ref.current;
-    dialog?.showModal();
-    return () => dialog?.close();
+    if (!dialog) return;
+    dialog.showModal();
+    const revert = showSheet(dialog);
+    return () => {
+      revert();
+      dialog.close();
+    };
   }, []);
   return (
     <dialog

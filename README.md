@@ -25,9 +25,16 @@ Open [Run](http://localhost:3000/run) for the map or use Quick Start to start a 
 - Start Run shows your GPS position and warns when you are over 50 m away from the planned path. This is a visual guide without turn-by-turn directions. The activity log stores the summary. Bookmarks store planned coordinates in this browser. Download GPX exports a planned track without timestamps.
 - The API has a per-process request budget. Configure a shared rate limit for public deployments with multiple instances.
 
-## Project commands
+## Motion and interaction
+
+GSAP animates the home poster, navigation, route selections and dialogs. Anime.js animates the distance display, chart and route playback. The interface respects the system reduced motion preference. Playback remains available on demand.
+
+- On [Run](http://localhost:3000/run), choose **Preview route** to follow the path. Drag the distance slider or use the arrow keys to pause and inspect a point. Preview speed is illustrative. It does not predict a running pace or start the tracker.
+- On [Training](http://localhost:3000/training), move across a card or focus it and press the left and right arrow keys to preview scheduled cues. Tap or press Enter to see the full plan.
 
 Tempo uses the supplied logo and Pexels photos `pexels-kampus-8381745.jpg` and `pexels-airamdphoto-36541459.jpg`. Crops, overlays and monochrome treatments are applied in CSS.
+
+## Project commands
 
 - `npm run check` runs Biome, Next route type generation, TypeScript and Vitest.
 - `npm run format` applies formatting and safe lint fixes.

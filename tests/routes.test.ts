@@ -7,9 +7,23 @@ import {
   offsetMeters,
   type Plan,
   pointAt,
+  routeSampler,
 } from "../src/domain/routes";
 
 const plan: Plan = { ...defaultPlan, start: [0, 0], km: 2 };
+test("the preview follows distance across unevenly spaced samples, including repeats", () => {
+  const sample = routeSampler([
+    [0, 0],
+    [0, 0],
+    [0.001, 0],
+    [0.001, 0],
+    [0.01, 0],
+  ]);
+  expect(sample(0)).toEqual([0, 0]);
+  expect(sample(0.5)[0]).toBeCloseTo(0.005, 7);
+  expect(sample(0.1)[0]).toBeCloseTo(0.001, 7);
+  expect(sample(1)[0]).toBeCloseTo(0.01, 7);
+});
 function trail(name: string, latitude: number, way = 7, ascent = 15): Feature {
   const coordinates = [
     [0, 0, 0],

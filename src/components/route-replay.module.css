@@ -1,0 +1,68 @@
+.overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.player {
+  z-index: 2;
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  display: flex;
+  background: #151515;
+  border-radius: 28px;
+  box-shadow: 0 4px 18px #0002;
+  color: white;
+  font-weight: 600;
+  font-size: 13px;
+}
+.player[data-replay="active"] {
+  width: min(410px, calc(100% - 94px));
+}
+.player button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 40px;
+  height: 40px;
+  border-radius: 28px;
+}
+.player[data-replay="idle"] button {
+  padding: 0 16px;
+}
+.player button:hover {
+  background: #363636;
+}
+.timeline:not([hidden]) {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  flex: 1;
+  gap: 5px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.timeline input {
+  min-width: 0;
+  flex: 1;
+  height: 32px;
+  cursor: pointer;
+  margin: 0 7px 0 0;
+  accent-color: var(--orange);
+}
+@media (max-width: 540px) {
+  .player {
+    top: 12px;
+    left: 12px;
+    font-size: 12px;
+  }
+  .player[data-replay="active"] {
+    width: calc(100% - 73px);
+  }
+  .timeline {
+    gap: 2px;
+  }
+}

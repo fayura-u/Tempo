@@ -10,7 +10,14 @@ import {
 } from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { type Course, type Point, pointAt, senayan } from "@/domain/routes";
+import {
+  type Course,
+  courseId,
+  type Point,
+  routeSampler,
+  senayan,
+} from "@/domain/routes";
+import { RouteReplay } from "./route-replay";
 import { RouteTrace } from "./route-trace";
 
 setWorkerCount(2);
@@ -113,6 +120,7 @@ export default function RouteMap({
     const origin = points[0] ?? start;
     const finish = points.at(-1);
     if (course) {
+      const sample = routeSampler(points);
       map.addSource("planned", {
         type: "geojson",
         data: {
@@ -138,17 +146,12 @@ export default function RouteMap({
         const step = until > 12000 ? 5000 : until > 6500 ? 2000 : 1000;
         for (let m = step; m < until - 180; m += step) {
           markers.push(
-            pin(
-              map,
-              pointAt(points, m / course.meters),
-              "kilometre",
-              String(m / 1000),
-            ),
+            pin(map, sample(m / course.meters), "kilometre", String(m / 1000)),
           );
         }
       }
       if (course.kind === "return")
-        markers.push(pin(map, pointAt(points, 0.5), "turn", "↶"));
+        markers.push(pin(map, sample(0.5), "turn", "↶"));
     }
     if (finish && (course?.kind === "direct" || end))
       markers.push(pin(map, finish, "finish", "B"));
@@ -196,6 +199,9 @@ export default function RouteMap({
   return (
     <>
       <div ref={host} className="route-map" />
+      {map && course && !live && (
+        <RouteReplay key={courseId(course)} map={map} course={course} />
+      )}
       {!map && !error && (
         <div className="map-status" role="status">
           Loading map…
