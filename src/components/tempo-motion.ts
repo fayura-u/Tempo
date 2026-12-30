@@ -9,51 +9,49 @@ export function whenMotion(root: HTMLElement, setup: gsap.ContextFunc) {
   return () => media.revert();
 }
 
-// Sync with the CSS wipe already running when React hydrates the page.
+// Sync with the splash fade already scheduled when React hydrates the page.
 function entryDelay() {
-  const wipe = document
+  const fade = document
     .querySelector("[data-tempo-splash]")
     ?.getAnimations()[0];
-  if (!wipe?.effect) return 0;
+  if (!fade?.effect) return 0;
   const remaining =
-    (wipe.effect.getComputedTiming().delay ?? 0) - Number(wipe.currentTime);
+    (fade.effect.getComputedTiming().delay ?? 0) - Number(fade.currentTime);
   return Math.max(0, remaining / 1000);
 }
 
 function poster(hero: HTMLElement, delay: number) {
   const title = hero.querySelector<HTMLElement>(".hero-type");
+  const run = title?.querySelector<HTMLElement>(".run-window");
   const athlete = hero.querySelector<HTMLElement>(".hero-portrait");
   const start = hero.querySelector<HTMLButtonElement>(".orange");
-  if (!title || !athlete || !start) return;
+  if (!title || !run || !athlete || !start) return;
 
   // Keep the crop, skew and responsive type scale on the inner elements.
   const intro = gsap.timeline({ delay, defaults: { ease: "power3.out" } });
   intro
     .from(
-      title.querySelectorAll("b"),
+      title.querySelector(".lets"),
       {
-        yPercent: 55,
-        xPercent: -24,
-        skewX: -15,
         opacity: 0,
-        stagger: 0.038,
-        duration: 0.58,
-        clearProps: "transform,opacity",
+        duration: 0.4,
+        ease: "power1.inOut",
+        clearProps: "opacity",
       },
-      0,
+      0.12,
+    )
+    .fromTo(
+      run,
+      { "--launch": 1 },
+      { "--launch": 0, duration: 0.42, ease: "power2.out" },
+      0.52,
+    )
+    .from(
+      run,
+      { opacity: 0, duration: 0.2, ease: "power1.out", clearProps: "opacity" },
+      0.52,
     )
     .from(athlete, { xPercent: 4, duration: 0.87 }, 0)
-    .fromTo(
-      hero.querySelector(".hero-signature"),
-      { clipPath: "inset(-20% 100% -70% 0)" },
-      {
-        clipPath: "inset(-20% -10% -70% 0)",
-        duration: 0.54,
-        ease: "power2.inOut",
-        clearProps: "clipPath",
-      },
-      0.44,
-    )
     .fromTo(
       hero.querySelector(".hero-shine"),
       { xPercent: -125, opacity: 1 },
@@ -64,7 +62,7 @@ function poster(hero: HTMLElement, delay: number) {
         ease: "power1.inOut",
         clearProps: "transform,opacity",
       },
-      0.24,
+      0.42,
     );
 
   // Start Run puts the lettering into a short sprint, leaving two outlines.

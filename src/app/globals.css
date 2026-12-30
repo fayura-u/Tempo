@@ -332,15 +332,19 @@ h1 {
   transform-origin: left center;
   transform: translateY(-50%) skewX(-7deg) scaleX(1.16);
 }
-.hero :where(h1) b,
 .hero :where(h1) span {
   display: inline-block;
-  font-weight: inherit;
+}
+/* The leading edge stays fixed beside the S as the word slides through. */
+.run-window {
+  --launch: 0;
+  clip-path: inset(-15% -10% -15% -0.045em);
 }
 .hero .sprint {
   --echo: 0;
   position: relative;
   isolation: isolate;
+  transform: translateX(calc(-105% * var(--launch)));
   translate: calc(var(--echo) * 0.04em) 0;
 }
 .sprint::before,
@@ -357,26 +361,6 @@ h1 {
 .sprint::after {
   opacity: calc(var(--echo) * 0.55);
   transform: translateX(calc(var(--echo) * -0.07em));
-}
-.hero-signature {
-  position: absolute;
-  right: 5%;
-  bottom: 10.8%;
-  transform: rotate(-5deg);
-  font:
-    700 2.48cqw / 1 "Caveat",
-    cursive;
-}
-.hero-signature::after {
-  content: "";
-  position: absolute;
-  width: 75%;
-  height: 35%;
-  top: 110%;
-  right: 0;
-  border-top: 3px solid var(--orange);
-  border-radius: 50%;
-  transform: rotate(1deg);
 }
 .actions {
   position: absolute;
@@ -876,26 +860,24 @@ small {
     line-height: 0.98;
     transform: translateY(-50%) skewX(-6deg);
   }
-  .hero h1 span {
+  .hero h1 > span {
     display: block;
   }
-  .hero h1 span:last-child {
+  .hero .run-window {
+    width: fit-content;
+    clip-path: inset(0 -5% -15% -8%);
     transform: scaleX(1.4);
     transform-origin: left;
+  }
+  .hero .sprint {
+    transform: translate(
+      calc(82% * var(--launch)),
+      calc(-100% * var(--launch))
+    );
   }
   .hero-greeting {
     max-width: 86%;
     left: 7%;
-  }
-  .hero-signature {
-    right: auto;
-    left: 7%;
-    bottom: calc(7% + 60px);
-    font-size: clamp(18px, 5cqw, 22px);
-    transform: rotate(-4deg);
-  }
-  .hero-signature::after {
-    border-top-width: 2px;
   }
   .pill {
     font-size: 15px;
@@ -972,7 +954,7 @@ small {
   .hero h1 {
     font-size: min(31.5cqw, calc(49cqh - 84px));
   }
-  .hero h1 span:last-child {
+  .hero .run-window {
     transform: scaleX(1.31);
   }
   .progress-card {

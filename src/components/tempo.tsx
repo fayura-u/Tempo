@@ -174,15 +174,11 @@ export function Tempo({ page }: { page: Page }) {
               </p>
               <div className="hero-type">
                 <h1 aria-label="Let’s run">
-                  <span aria-hidden="true">
-                    {"LET’S".split("").map((letter) => (
-                      <b key={letter}>{letter}</b>
-                    ))}
+                  <span className="lets" aria-hidden="true">
+                    LET’S
                   </span>{" "}
-                  <span className="sprint" aria-hidden="true">
-                    {"RUN".split("").map((letter) => (
-                      <b key={letter}>{letter}</b>
-                    ))}
+                  <span className="run-window" aria-hidden="true">
+                    <span className="sprint">RUN</span>
                   </span>
                 </h1>
               </div>
@@ -215,7 +211,6 @@ export function Tempo({ page }: { page: Page }) {
                   Set Goal
                 </button>
               </div>
-              <span className="hero-signature">Find your tempo.</span>
               <div className="hero-shine" aria-hidden="true" />
             </section>
             <div className="split">

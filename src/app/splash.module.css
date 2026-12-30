@@ -3,13 +3,9 @@
   position: fixed;
   inset: 0;
   z-index: 10;
-  background: var(--orange);
   visibility: hidden;
-}
-.panel {
   display: grid;
   place-items: center;
-  height: 100%;
   background: var(--ink);
 }
 .logo {
@@ -36,13 +32,8 @@
   color: var(--orange);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .splash,
-  .panel {
-    animation: reveal 530ms cubic-bezier(0.7, 0, 0.2, 1) 780ms backwards;
-  }
-  .panel {
-    animation-delay: 735ms;
-    animation-fill-mode: both;
+  .splash {
+    animation: fade-out 420ms ease-in-out 780ms backwards;
   }
   .logo img {
     animation: stride 560ms cubic-bezier(0.2, 0.8, 0.22, 1) both;
@@ -81,13 +72,13 @@
     transform: scale(1);
   }
 }
-@keyframes reveal {
+@keyframes fade-out {
   from {
     visibility: visible;
-    clip-path: polygon(0 0, 100% 0, 100% 100%, -18% 100%);
+    opacity: 1;
   }
   to {
-    visibility: visible;
-    clip-path: polygon(118% 0, 100% 0, 100% 100%, 100% 100%);
+    visibility: hidden;
+    opacity: 0;
   }
 }
