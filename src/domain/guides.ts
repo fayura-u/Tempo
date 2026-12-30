@@ -45,5 +45,9 @@ export const guides = [
 export type Guide = (typeof guides)[number];
 export type Session =
   | { kind: "open" }
-  | { kind: "minutes" | "km"; target: number }
+  | {
+      kind: "minutes" | "km";
+      target: number;
+      course?: import("./routes").Course;
+    }
   | { kind: "guided"; guide: Guide };

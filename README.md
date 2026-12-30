@@ -16,6 +16,17 @@ The app starts with labeled example runs. Hide them under Profile or save your f
 
 The timer starts without requesting location. Distance goals request GPS at the start. Other runs can enable it from the timer. GPS estimates require permission, HTTPS or localhost, and a visible tab. Keep the app open and save before leaving. Use GPX import for runs recorded in the background by a watch or mobile app.
 
+## Route planner
+
+Open [Run](http://localhost:3000/run) for the map or use Quick Start to start a timer immediately. For search and suggested routes, set `ORS_API_KEY` in `.env.local` at the project root and restart the dev server. Keep this key server-side. MapLibre loads map tiles from OpenFreeMap, which receives requests for the displayed area.
+
+- The initial 5 km loop preview starts at Gelora Bung Karno, Jakarta. Tap the map, search for another place, or choose the GPS button to change the start. Search text and planning coordinates go through `POST /api/routes` to HeiGIT. Only the public GBK preview is reused in server memory for up to one hour.
+- Loop and Out & Back each request four walking routes. Out & Back follows a path halfway to the target distance and retraces it. A to B requests alternatives between two pins. Tempo ranks candidates by distance, overlap, [way type](https://giscience.github.io/openrouteservice/api-reference/endpoints/directions/extra-info/waytype) and the selected preference. Distance and elevation are estimates. Check local access before running.
+- Start Run shows your GPS position and warns when you are over 50 m away from the planned path. This is a visual guide without turn-by-turn directions. The activity log stores the summary. Bookmarks store planned coordinates in this browser. Download GPX exports a planned track without timestamps.
+- The API has a per-process request budget. Configure a shared rate limit for public deployments with multiple instances.
+
+## Project commands
+
 Tempo uses the supplied logo and Pexels photos `pexels-kampus-8381745.jpg` and `pexels-airamdphoto-36541459.jpg`. Crops, overlays and monochrome treatments are applied in CSS.
 
 - `npm run check` runs Biome, Next route type generation, TypeScript and Vitest.

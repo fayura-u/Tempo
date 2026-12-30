@@ -13,6 +13,7 @@ import {
   Timer,
   Upload,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { type Guide, guides, type Session } from "@/domain/guides";
@@ -23,9 +24,9 @@ import { GuideCard, Overview, RunList } from "./overview";
 import { PageLink } from "./page-link";
 import { RunSetup, Tracker } from "./tracker";
 
-type Page = "Home" | "Training" | "Activity";
+const RunPlanner = dynamic(() => import("./run-planner"));
+type Page = "Home" | "Training" | "Activity" | "Run";
 type Panel =
-  | "setup"
   | "goal"
   | "profile"
   | "notifications"
@@ -36,7 +37,7 @@ type Panel =
   | { type: "details" | "delete" | "saved"; run: Run };
 const nav = [
   ["Home", "/", House],
-  ["Run", null, Timer],
+  ["Run", "/run", Timer],
   ["Activity", "/activities", Activity],
   ["Training", "/training", Dumbbell],
 ] as const;
@@ -105,23 +106,16 @@ export function Tempo({ page }: { page: Page }) {
           tempo.
         </PageLink>
         <nav aria-label="Main">
-          {nav.map(([label, url, Icon]) =>
-            url ? (
-              <PageLink
-                href={url}
-                key={label}
-                aria-current={page === label ? "page" : undefined}
-              >
-                <Icon />
-                {label}
-              </PageLink>
-            ) : (
-              <button type="button" onClick={() => show("setup")} key={label}>
-                <Icon />
-                {label}
-              </button>
-            ),
-          )}
+          {nav.map(([label, url, Icon]) => (
+            <PageLink
+              href={url}
+              key={label}
+              aria-current={page === label ? "page" : undefined}
+            >
+              <Icon />
+              {label}
+            </PageLink>
+          ))}
         </nav>
         <div className="tools">
           <button
@@ -232,7 +226,9 @@ export function Tempo({ page }: { page: Page }) {
             </div>
           </>
         )}
-        {page === "Training" ? (
+        {page === "Run" ? (
+          <RunPlanner start={start} />
+        ) : page === "Training" ? (
           <>
             <h1 className="page-title">GUIDED RUNS</h1>
             <div className="library">
@@ -348,9 +344,7 @@ export function Tempo({ page }: { page: Page }) {
       {panel === "import" && (
         <ImportRun close={close} runs={log.runs} save={save} />
       )}
-      {(panel === "goal" || panel === "setup") && (
-        <RunSetup goal={panel === "goal"} close={close} start={start} />
-      )}
+      {panel === "goal" && <RunSetup goal close={close} start={start} />}
       {panel && typeof panel === "object" && (
         <>
           {panel.type === "guide" && (

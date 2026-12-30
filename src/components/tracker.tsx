@@ -1,9 +1,13 @@
 import { distance } from "@turf/distance";
 import { LocateFixed, Pause, Play, Volume2, VolumeX } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import type { Session } from "@/domain/guides";
 import { dayPart, duration, km, pace, type Run } from "@/domain/log";
+import { offsetMeters, type Point } from "@/domain/routes";
 import { Dialog } from "./dialog";
+
+const RouteMap = dynamic(() => import("./route-map"), { ssr: false });
 
 type Controls = { close: () => void; start: (session: Session) => void };
 export function RunSetup({ goal, close, start }: Controls & { goal: boolean }) {
@@ -83,6 +87,7 @@ export function RunSetup({ goal, close, start }: Controls & { goal: boolean }) {
 
 type Fix = { point: [number, number]; time: number };
 function useGps(enabled: boolean) {
+  const [position, setPosition] = useState<Point>();
   const [meters, setMeters] = useState(0);
   const [status, setStatus] = useState("Finding GPS…");
   useEffect(() => {
@@ -104,6 +109,7 @@ function useGps(enabled: boolean) {
           point: [coords.longitude, coords.latitude],
           time: timestamp,
         };
+        setPosition(fix.point);
         if (last) {
           const delta = distance(last.point, fix.point, { units: "meters" });
           const seconds = (timestamp - last.time) / 1000;
@@ -118,7 +124,7 @@ function useGps(enabled: boolean) {
     );
     return () => navigator.geolocation.clearWatch(id);
   }, [enabled]);
-  return { meters, status };
+  return { meters, status, position };
 }
 function speak(text: string) {
   if ("speechSynthesis" in window) {
@@ -146,7 +152,9 @@ export function Tracker({
   const since = useRef(started);
   const [gps, setGps] = useState(session.kind === "km");
   const active = state === "running";
-  const { meters, status } = useGps(active && gps);
+  const { meters, status, position } = useGps(active && gps);
+  const course = session.kind === "km" ? session.course : undefined;
+  const offset = course && position ? offsetMeters(position, course.points) : 0;
   const [voice, setVoice] = useState(false);
   const guide = session.kind === "guided" ? session.guide : null;
   const goal = guide
@@ -166,7 +174,9 @@ export function Tracker({
   const startedAt = new Date(started);
   const part = dayPart(startedAt);
   const name =
-    guide?.name ?? `${part.charAt(0).toUpperCase()}${part.slice(1)} Run`;
+    course?.name ??
+    guide?.name ??
+    `${part.charAt(0).toUpperCase()}${part.slice(1)} Run`;
   useEffect(() => {
     if (!active) return;
     const tick = () => setElapsed(Math.max(0, Date.now() - since.current));
@@ -274,7 +284,7 @@ export function Tracker({
         <div className="goal">
           Goal ·{" "}
           {session.kind === "km"
-            ? `${session.target} km`
+            ? `${course ? km(course.meters) : session.target} km`
             : `${goal / 60000} min`}
           <progress
             aria-label="Goal progress"
@@ -284,6 +294,23 @@ export function Tracker({
         </div>
       )}
       <div className="clock">{duration(elapsed / 1000)}</div>
+      {course?.points[0] && (
+        <>
+          <div className="live-route">
+            <RouteMap
+              start={course.points[0]}
+              course={course}
+              position={position}
+              live
+            />
+          </div>
+          <small aria-live="polite">
+            {offset > 50
+              ? `About ${offset > 1000 ? `${km(offset)} km` : `${Math.round(offset)} m`} off route`
+              : course.name}
+          </small>
+        </>
+      )}
       {gps ? (
         <>
           <div className="numbers centered">
