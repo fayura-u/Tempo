@@ -147,6 +147,7 @@ nav [aria-current] {
   color: var(--ink);
 }
 nav [aria-current]:after {
+  pointer-events: none;
   transform-origin: left;
   transform: translateX(calc(var(--marker-x) * 1px)) scaleX(var(--marker-width));
   position: absolute;

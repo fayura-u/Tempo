@@ -251,25 +251,39 @@ export function useNavigationMotion() {
           duration: 0.34,
           ease: "power3.out",
         });
-        function aim(e: Event) {
-          if (!(e.target instanceof Element) || !current) return;
-          const link = e.target.closest("a") ?? current;
-          follow(link.offsetLeft - current.offsetLeft);
-          width(link.offsetWidth / current.offsetWidth);
-        }
-        const reset = () => {
-          follow(0);
-          width(1);
+        let target = current;
+        const moveTo = (link: HTMLElement) => {
+          if (link === target) return;
+          target = link;
+          const from = current.getBoundingClientRect();
+          const to = link.getBoundingClientRect();
+          follow(to.left - from.left);
+          width(to.width / from.width);
+        };
+        const aim = (event: Event) => {
+          if (!(event.target instanceof Element)) return;
+          const link = event.target.closest("a");
+          // Keep the previous target while crossing the gap between links.
+          if (link) moveTo(link);
+        };
+        const reset = () => moveTo(current);
+        const onFocusOut = (event: FocusEvent) => {
+          if (
+            event.relatedTarget instanceof Node &&
+            root.contains(event.relatedTarget)
+          )
+            return;
+          reset();
         };
         root.addEventListener("pointerover", aim);
         root.addEventListener("focusin", aim);
         root.addEventListener("pointerleave", reset);
-        root.addEventListener("focusout", reset);
+        root.addEventListener("focusout", onFocusOut);
         return () => {
           root.removeEventListener("pointerover", aim);
           root.removeEventListener("focusin", aim);
           root.removeEventListener("pointerleave", reset);
-          root.removeEventListener("focusout", reset);
+          root.removeEventListener("focusout", onFocusOut);
         };
       },
     );
