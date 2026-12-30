@@ -215,7 +215,8 @@ export function Tempo({ page }: { page: Page }) {
                   Set Goal
                 </button>
               </div>
-              <span className="hero-signature">Run. Reflect. Repeat.</span>
+              <span className="hero-signature">Find your tempo.</span>
+              <div className="hero-shine" aria-hidden="true" />
             </section>
             <div className="split">
               {now ? (

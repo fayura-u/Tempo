@@ -9,14 +9,25 @@ export function whenMotion(root: HTMLElement, setup: gsap.ContextFunc) {
   return () => media.revert();
 }
 
-function poster(hero: HTMLElement) {
+// Sync with the CSS wipe already running when React hydrates the page.
+function entryDelay() {
+  const wipe = document
+    .querySelector("[data-tempo-splash]")
+    ?.getAnimations()[0];
+  if (!wipe?.effect) return 0;
+  const remaining =
+    (wipe.effect.getComputedTiming().delay ?? 0) - Number(wipe.currentTime);
+  return Math.max(0, remaining / 1000);
+}
+
+function poster(hero: HTMLElement, delay: number) {
   const title = hero.querySelector<HTMLElement>(".hero-type");
   const athlete = hero.querySelector<HTMLElement>(".hero-portrait");
   const start = hero.querySelector<HTMLButtonElement>(".orange");
   if (!title || !athlete || !start) return;
 
   // Keep the crop, skew and responsive type scale on the inner elements.
-  const intro = gsap.timeline({ defaults: { ease: "power3.out" } });
+  const intro = gsap.timeline({ delay, defaults: { ease: "power3.out" } });
   intro
     .from(
       title.querySelectorAll("b"),
@@ -42,6 +53,18 @@ function poster(hero: HTMLElement) {
         clearProps: "clipPath",
       },
       0.44,
+    )
+    .fromTo(
+      hero.querySelector(".hero-shine"),
+      { xPercent: -125, opacity: 1 },
+      {
+        xPercent: 25,
+        x: () => hero.clientWidth,
+        duration: 1.16,
+        ease: "power1.inOut",
+        clearProps: "transform,opacity",
+      },
+      0.24,
     );
 
   // Start Run puts the lettering into a short sprint, leaving two outlines.
@@ -95,7 +118,8 @@ export function usePageMotion() {
     if (!root) return;
     return whenMotion(root, () => {
       const hero = root.querySelector<HTMLElement>(".hero");
-      const cleanup = hero && poster(hero);
+      const delay = entryDelay();
+      const cleanup = hero && poster(hero, delay);
       const headings = root.querySelectorAll(".page-title");
       if (headings.length)
         gsap.fromTo(
@@ -103,6 +127,7 @@ export function usePageMotion() {
           { clipPath: "inset(0 100% -10% 0)" },
           {
             clipPath: "inset(0 -5% -10% 0)",
+            delay,
             duration: 0.48,
             ease: "power3.out",
             clearProps: "clipPath",
@@ -111,6 +136,7 @@ export function usePageMotion() {
       const cards = root.querySelectorAll(".guide-card");
       if (cards.length)
         gsap.from(cards, {
+          delay,
           y: 18,
           opacity: 0.35,
           stagger: 0.065,
@@ -130,16 +156,17 @@ export function useProgressMotion(signature: string) {
     const root = card.current;
     if (!root || !signature) return;
     return whenMotion(root, () => {
+      const delay = stagger(36, { start: entryDelay() * 1000 });
       const bars = animate(root.querySelectorAll(".track i"), {
         scaleY: [0, 1],
         duration: 520,
-        delay: stagger(36),
+        delay,
         ease: "outQuart",
       });
       const digits = animate(root.querySelectorAll(".distance b"), {
         y: ["105%", "0%"],
         duration: 470,
-        delay: stagger(36),
+        delay,
         ease: "outQuart",
       });
       return () => {
@@ -158,6 +185,7 @@ export function useRouteMotion(selectedId?: string) {
     if (!root) return;
     return whenMotion(root, () => {
       gsap.from(root.querySelector(".planner-heading h1"), {
+        delay: entryDelay(),
         opacity: 0.3,
         x: -18,
         duration: 0.42,
